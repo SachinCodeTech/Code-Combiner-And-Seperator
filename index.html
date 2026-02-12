@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Code Separator and Combiner</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #fdfdfd;
+      color: #111;
+      margin: 0;
+      padding: 10px;
+    }
+    h2 {
+      margin: 0;
+      padding: 10px;
+      background: #e0e0e0;
+      color: #222;
+    }
+    textarea {
+      width: 100%;
+      height: 120px;
+      background: #fff;
+      color: #111;
+      border: 1px solid #ccc;
+      padding: 10px;
+      resize: vertical;
+      font-family: monospace;
+      margin-bottom: 10px;
+      box-shadow: 1px 1px 4px rgba(0,0,0,0.05);
+    }
+    iframe {
+      width: 100%;
+      height: 300px;
+      border: 1px solid #ccc;
+      background: white;
+    }
+    button {
+      margin: 5px 5px 5px 0;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 4px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-run { background-color: #007bff; color: white; }
+    .btn-run:hover { background-color: #0069d9; }
+    .btn-clear { background-color: #6c757d; color: white; }
+    .btn-clear:hover { background-color: #5a6268; }
+    .btn-download { background-color: #28a745; color: white; }
+    .btn-download:hover { background-color: #218838; }
+    .btn-share { background-color: #ffc107; color: #333; }
+    .btn-share:hover { background-color: #e0a800; }
+    .btn-separate { background-color: #17a2b8; color: white; }
+    .btn-separate:hover { background-color: #138496; }
+  </style>
+</head>
+<body>
+
+  <h2>Code Separator and Combiner</h2>
+
+  <label>Full Combined HTML Code</label>
+  <textarea id="combinedCodeInput" placeholder="Paste full HTML code here..."></textarea>
+  <button class="btn-separate" onclick="separateCode()">Separate Code</button>
+
+  <hr/>
+
+  <label>HTML</label>
+  <textarea id="htmlCode"></textarea>
+
+  <label>CSS</label>
+  <textarea id="cssCode"></textarea>
+
+  <label>JavaScript</label>
+  <textarea id="jsCode"></textarea>
+
+  <button class="btn-run" onclick="combineAndRun()">Combine & Run</button>
+  <button class="btn-clear" onclick="clearAll()">Clear All</button>
+  <button class="btn-download" onclick="downloadCombined()">Download</button>
+  <button class="btn-share" onclick="shareCombined()">Share</button>
+
+  <h3>Live Preview</h3>
+  <iframe id="preview"></iframe>
+
+  <script>
+    function separateCode() {
+      const input = document.getElementById("combinedCodeInput").value;
+      const htmlMatch = input.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+      const cssMatch = input.match(/<style[^>]*>([\s\S]*?)<\/style>/i);
+      const jsMatch = input.match(/<script[^>]*>([\s\S]*?)<\/script>/i);
+
+      document.getElementById("htmlCode").value = htmlMatch ? htmlMatch[1].trim() : "";
+      document.getElementById("cssCode").value = cssMatch ? cssMatch[1].trim() : "";
+      document.getElementById("jsCode").value = jsMatch ? jsMatch[1].trim() : "";
+    }
+
+    function combineAndRun() {
+      const html = document.getElementById("htmlCode").value;
+      const css = document.getElementById("cssCode").value;
+      const js = document.getElementById("jsCode").value;
+
+      const fullHTML = `
+        <!DOCTYPE html>
+        <html>
+          <head>
+            <style>${css}</style>
+          </head>
+          <body>
+            ${html}
+            <script>${js}<\/script>
+          </body>
+        </html>`;
+
+      document.getElementById("preview").srcdoc = fullHTML;
+    }
+
+    function clearAll() {
+      document.getElementById("combinedCodeInput").value = "";
+      document.getElementById("htmlCode").value = "";
+      document.getElementById("cssCode").value = "";
+      document.getElementById("jsCode").value = "";
+      document.getElementById("preview").srcdoc = "";
+    }
+
+    function downloadCombined() {
+      const html = document.getElementById("htmlCode").value;
+      const css = document.getElementById("cssCode").value;
+      const js = document.getElementById("jsCode").value;
+
+      const fullHTML = `
+        <!DOCTYPE html>
+        <html>
+          <head>
+            <style>${css}</style>
+          </head>
+          <body>
+            ${html}
+            <script>${js}<\/script>
+          </body>
+        </html>`;
+
+      const blob = new Blob([fullHTML], { type: "text/html" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "combined_code.html";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function shareCombined() {
+      const html = document.getElementById("htmlCode").value;
+      const css = document.getElementById("cssCode").value;
+      const js = document.getElementById("jsCode").value;
+      const shareText = `HTML:\n${html}\n\nCSS:\n${css}\n\nJS:\n${js}`;
+
+      navigator.clipboard.writeText(shareText)
+        .then(() => alert("Code copied to clipboard!"))
+        .catch(err => alert("Clipboard error: " + err));
+    }
+  </script>
+
+</body>
+</html>
